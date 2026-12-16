@@ -945,5 +945,8 @@ const start = location.hash.slice(1);
 if (start && TOOLS.some(t => t.id === start)) open(start);
 }
 </script>
+<button type="button" class="maker-credit" title="누르면 사라져요">만든 사람 · 곽진규</button>
+<style>.maker-credit{position:fixed;right:14px;bottom:44px;border:0;cursor:pointer;transition:opacity .25s,transform .25s;z-index:9999;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.88);color:#555;font:500 12px/1.4 'Gowun Dodum','Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.12);user-select:none}.maker-credit.hide{opacity:0;transform:translateY(6px);pointer-events:none}@media print{.maker-credit{display:none}}</style>
+<script>document.querySelector('.maker-credit').addEventListener('click',function(e){e.stopPropagation();this.classList.add('hide');setTimeout(()=>this.remove(),300);});</script>
 </body>
 </html>
