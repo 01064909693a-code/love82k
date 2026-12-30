@@ -307,7 +307,7 @@ const cloud=(()=>{let me=null,running=null,again=false,timer=0,wait=0;const st={
    업무를 서버에 새로 올린 기기가, 같은 아이디로 알림을 켠 다른 기기에 웹 푸시(RFC 8291·8292)를 보낸다.
    서명 열쇠는 회원마다 따로 만들어 본인만 읽는 자리에 둔다. 브라우저는 알림 서버로 직접 보낼 수 없어 relay/Code.gs 를 거친다.
    RELAY 가 비어 있으면 알림 기능이 화면에 나오지 않는다. */
-const RELAY='';
+const RELAY='https://script.google.com/macros/s/AKfycbzAjYX74pe2vUZj1Gs4Ti4jC9u3dwbiOpDxWX7hHDcxBAuV6kJEnOHI-9AT3_AkpLJR/exec';
 const push=(()=>{const LS='mu:work-push',E=new TextEncoder(),EC={name:'ECDSA',namedCurve:'P-256'},DH={name:'ECDH',namedCurve:'P-256'};
  const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
  const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
