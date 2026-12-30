@@ -29,3 +29,23 @@ self.addEventListener('fetch', e => {
     e.respondWith(saved(u.href).then(c => c || fetch(r).then(res => keep(u.href, res))));
   }
 });
+
+/* 업무 등록 알림: 받은 내용을 띄우고, 열려 있는 화면은 새 업무를 받아 오게 한다 */
+const here = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.url.startsWith(self.registration.scope));
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch {}
+  const at = f => new URL(f, self.registration.scope).href;
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(String(m.t || '업무관리'), { body: String(m.b || ''), icon: at('icons/icon-192.png'), badge: at('icons/badge-96.png'), tag: 'task-' + (m.id || Date.now()), lang: 'ko', data: { id: m.id || '' } }),
+    here().then(l => l.forEach(c => c.postMessage({ sync: 1 })))
+  ]));
+});
+self.addEventListener('notificationclick', e => {
+  const id = e.notification.data?.id || '';
+  e.notification.close();
+  e.waitUntil((async () => {
+    const c = (await here())[0];
+    if (c) { if (id) c.postMessage({ open: id }); return c.focus().catch(() => {}); }
+    return self.clients.openWindow(self.registration.scope + (id ? '#t=' + encodeURIComponent(id) : ''));
+  })());
+});

@@ -43,7 +43,7 @@ dialog h2{font-size:24px;line-height:1.2;margin-bottom:4px}dialog h3{font-size:1
 dialog button{background:var(--bg);color:#fff;font-weight:600;margin-top:22px;width:100%}
 dialog .sub{background:transparent;color:var(--bg);border:1px solid #b9a8cc;margin-top:8px}
 dialog label{display:block;font-weight:600;margin:14px 0 4px}dialog input{background:#fff;color:var(--bg);border-color:#8f7aa8}
-dialog .fine{font-size:14px;margin-top:14px}#login-m{color:#b3203c;font-weight:600;margin-top:10px}
+dialog .fine{font-size:14px;margin-top:14px}#login-m,#push-m{color:#b3203c;font-weight:600;margin-top:10px}#push-m{color:var(--bg)}
 dialog :focus-visible{outline-color:#b3203c}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px -12px 14px}
 .tabs button{text-align:left;padding:8px 12px 10px;line-height:1.25;color:var(--soft);font-size:14px;display:flex;flex-direction:column;justify-content:space-between}
@@ -177,7 +177,7 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
 <body>
 <div class="band"><div class="w">
  <header><h1>업무관리</h1><p id="today"></p><button id="inst" class="line" hidden>앱 설치</button>
-  <details id="menu"><summary>메뉴</summary><div><button id="m-how">앱 설치 방법</button><button id="m-save">백업 파일 저장</button><button id="m-load">백업 불러오기</button><input id="m-file" type="file" accept=".json,application/json" aria-label="백업 파일" hidden></div></details></header>
+  <details id="menu"><summary>메뉴</summary><div><button id="m-push" hidden>알림 설정</button><button id="m-how">앱 설치 방법</button><button id="m-save">백업 파일 저장</button><button id="m-load">백업 불러오기</button><input id="m-file" type="file" accept=".json,application/json" aria-label="백업 파일" hidden></div></details></header>
  <div class="tabs" id="tabs" role="group" aria-label="업무 구분"></div>
  <div class="days" id="days" role="group" aria-label="앞으로 2주 기한"></div>
 </div></div>
@@ -209,6 +209,7 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
  <p class="fine">로그인하면 적은 업무를 Google Firebase 서버에 저장합니다. 다른 회원은 볼 수 없지만, 서버 관리자는 기술적으로 볼 수 있습니다. 주민등록번호, 계좌번호, 학생·학부모 개인정보는 적지 마세요.</p>
  <p id="login-m" role="status"></p><button id="login-y">동의하고 로그인</button><button type="button" id="login-n" class="sub">취소</button></form></dialog>
 <dialog id="box" aria-labelledby="box-t"><h2 id="box-t"></h2><p id="box-p"></p><button id="box-y"></button><button id="box-n" class="sub"></button></dialog>
+<dialog id="push" aria-labelledby="push-t"><h2 id="push-t">업무 등록 알림</h2><p id="push-p"></p><p class="fine" id="push-f">업무 이름, 담당자, 기한을 암호화해 구글·애플 등의 알림 서버로 보냅니다. 잠금 화면에도 보일 수 있습니다.</p><p id="push-m" role="status"></p><button id="push-y"></button><button id="push-o" class="sub">이 기기 알림 끄기</button><button id="push-x" class="sub">닫기</button></dialog>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t">앱으로 설치하기</h2>
  <section id="how-android"><h3>안드로이드(크롬)</h3><p>오른쪽 위 점 세 개를 누르고 "홈 화면에 추가" 또는 "앱 설치"를 고릅니다.</p></section>
  <section id="how-ios"><h3>아이폰, 아이패드(사파리)</h3><p>공유 버튼을 누르고 "홈 화면에 추가"를 고릅니다. 아이폰은 사파리와 설치한 앱의 저장 공간이 따로입니다. 설치한 앱에서도 로그인하면 같은 업무가 나옵니다.</p></section>
@@ -268,6 +269,7 @@ const cloud=(()=>{let me=null,running=null,again=false,timer=0,wait=0;const st={
  const call=async(url,body,tok)=>{let r;try{r=await fetch(url,{method:body?'POST':'GET',credentials:'omit',referrerPolicy:'strict-origin-when-cross-origin',signal:AbortSignal.timeout?.(20000),headers:{...(tok?{authorization:'Bearer '+tok}:{}),...(body?{'content-type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'}:{})},body:body?typeof body==='string'?body:JSON.stringify(body):undefined})}catch{throw fail('NETWORK',0)}
   let j=null;try{j=await r.json()}catch{}if(!r.ok)throw fail(String((Array.isArray(j)?j[0]:j)?.error?.message||'HTTP'),r.status);return j};
  const key=()=>'?key='+encodeURIComponent(cfg().apiKey);
+ let born=()=>{};
  const root=()=>'projects/'+cfg().projectId+'/databases/(default)/documents',url=p=>(cfg().dbBase||'https://firestore.googleapis.com/v1/')+root()+p;
  const mine=()=>root()+'/worktasks/'+me.uid,item=id=>mine()+'/items/'+id;
  const keep=()=>{try{localStorage.setItem(LOGIN,JSON.stringify({id:me.id,uid:me.uid,ref:me.ref,cfg:me.cfg}))}catch{}};
@@ -282,6 +284,7 @@ const cloud=(()=>{let me=null,running=null,again=false,timer=0,wait=0;const st={
    const all=await store.outbox(),part=all.slice(0,200),next={...srv},w=[];if(!part.length)return;
    for(const u of part)if(u.del){if(next[u.id]){delete next[u.id];w.push({delete:item(u.id)})}}else{next[u.id]=rev();w.push({update:{name:item(u.id),fields:{j:{stringValue:JSON.stringify(u.v)}}}})}
    if(w.length)try{await call(url(':commit'),{writes:[...w,{update:{name:mine(),fields:{s:{stringValue:JSON.stringify(next)},consent:{stringValue:'2026-12-31'}}},currentDocument:M?{updateTime:M.t}:{exists:false}}]},await token())}catch(e){if(stale(e))continue;throw e}
+   born(part.filter(u=>!u.del&&!srv[u.id]&&!u.v.sample&&Date.now()-u.v.made<2592e5));
    await store.settle(part,next);if(part.length===all.length)return}throw fail('BUSY',409)};
  const why=e=>e.code==='NETWORK'?'인터넷 연결이 없어 이 기기에만 저장했습니다. 연결되면 보냅니다.':e.status===401?'로그인 시간이 지났습니다. 다시 로그인해 주세요.':e.status===403?'서버 저장 권한이 없어 이 기기에만 저장했습니다.':e.status===429?'서버 사용량이 많습니다. 잠시 뒤 다시 보냅니다.':'서버에 저장하지 못했습니다. 잠시 뒤 다시 보냅니다.';
  const set=(k,msg='')=>{st.k=k;st.msg=msg;if(k==='ok')st.at=Date.now();draw()};
@@ -291,11 +294,55 @@ const cloud=(()=>{let me=null,running=null,again=false,timer=0,wait=0;const st={
    finally{running=null;if(again){again=false;later(1200)}}})()};
  const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
  store.onEdit(()=>{if(!me||st.k==='login')return;if(st.k==='ok'){st.k='work';draw()}if(running)again=true;else later(1200)});
- return{st,sync,get me(){return me},get linked(){return!!(cfg().apiKey&&cfg().projectId)},
+ /* 알림 받을 기기 목록은 worktasks/회원/items/_push 에 둔다. 업무 번호 목록에 넣지 않으므로 업무로 취급되지 않는다 */
+ const box={async get(){try{const d=await call(url('/worktasks/'+me.uid+'/items/_push'),null,await token());return{v:JSON.parse(d.fields.j.stringValue),t:d.updateTime}}catch(e){if(e.status===404)return null;throw e}},
+  async edit(f){for(let i=0;i<6;i++){const r=await box.get(),v=await f(r?.v||null);if(!v)return r?.v||null;
+   try{await call(url(':commit'),{writes:[{update:{name:item('_push'),fields:{j:{stringValue:JSON.stringify(v)}}},currentDocument:r?{updateTime:r.t}:{exists:false}}]},await token());return v}catch(e){if(!stale(e))throw e}}throw fail('BUSY',409)}};
+ return{st,sync,box,onBorn(f){born=f},get me(){return me},get linked(){return!!(cfg().apiKey&&cfg().projectId)},
  resume(){try{const s=JSON.parse(localStorage.getItem(LOGIN));if(s?.uid&&s.ref&&s.cfg)me=s}catch{}st.k=me?'work':'';return me},
  async login(id,pw){const c={...window.MEMBER_CONFIG},j=await call((c.authBase||'https://identitytoolkit.googleapis.com/v1/')+'accounts:signInWithPassword?key='+encodeURIComponent(c.apiKey),{email:id+'@member.example.com',password:pw,returnSecureToken:true});
   const old=me;me={id,uid:j.localId,ref:j.refreshToken,tok:j.idToken,exp:Date.now()+j.expiresIn*1e3,cfg:c};try{await list()}catch(e){me=old;throw e}keep();st.k='work';return me},
  logout(){me=null;st.k='';clearTimeout(timer);try{localStorage.removeItem(LOGIN)}catch{}}}})();
+/* ===== 업무 등록 알림 =====
+   업무를 서버에 새로 올린 기기가, 같은 아이디로 알림을 켠 다른 기기에 웹 푸시(RFC 8291·8292)를 보낸다.
+   서명 열쇠는 회원마다 따로 만들어 본인만 읽는 자리에 둔다. 브라우저는 알림 서버로 직접 보낼 수 없어 relay/Code.gs 를 거친다.
+   RELAY 가 비어 있으면 알림 기능이 화면에 나오지 않는다. */
+const RELAY='';
+const push=(()=>{const LS='mu:work-push',E=new TextEncoder(),EC={name:'ECDSA',namedCurve:'P-256'},DH={name:'ECDH',namedCurve:'P-256'};
+ const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+ const mem=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}},keep=o=>{try{localStorage.setItem(LS,JSON.stringify({...mem(),...o}))}catch{}};
+ const dev=()=>{let d=mem().dev;if(!d){d=crypto.randomUUID().slice(0,8);keep({dev:d})}return d};
+ const able=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,on=()=>!!cloud.me&&mem().uid===cloud.me.uid&&able()&&Notification.permission==='granted';
+ const hkdf=async(salt,ikm,info,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']),n*8));
+ const seal=async(sub,text)=>{const ua=un(sub.p),kp=await crypto.subtle.generateKey(DH,true,['deriveBits']),as=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)),salt=crypto.getRandomValues(new Uint8Array(16));
+  const dh=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',ua,DH,false,[])},kp.privateKey,256)),ikm=await hkdf(un(sub.a),dh,cat(E.encode('WebPush: info\0'),ua,as),32);
+  const cek=await hkdf(salt,ikm,E.encode('Content-Encoding: aes128gcm\0'),16),iv=await hkdf(salt,ikm,E.encode('Content-Encoding: nonce\0'),12);
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await crypto.subtle.importKey('raw',cek,'AES-GCM',false,['encrypt']),cat(E.encode(text),new Uint8Array([2])));
+  return b64(cat(salt,new Uint8Array([0,0,16,0,65]),as,new Uint8Array(c)))};
+ const sign=async(r,to)=>{const h=b64u(E.encode('{"typ":"JWT","alg":"ES256"}'))+'.'+b64u(E.encode(JSON.stringify({aud:new URL(to).origin,exp:Math.floor(Date.now()/1e3)+43200,sub:location.origin+location.pathname})));
+  return`vapid t=${h}.${b64u(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},await crypto.subtle.importKey('jwk',r.prv,EC,false,['sign']),E.encode(h)))}, k=${r.pub}`};
+ /* only가 있으면 그 기기에만, 없으면 이 기기를 뺀 나머지에 보낸다 */
+ const send=async(msg,only)=>{const r=(await cloud.box.get())?.v,to=Object.entries(r?.subs||{}).filter(([d])=>only?d===only:d!==dev());if(!to.length)return[];
+  const text=JSON.stringify(msg),list=await Promise.all(to.map(async([,s])=>({to:s.e,auth:await sign(r,s.e),body:await seal(s,text)})));
+  const q=await fetch(RELAY,{method:'POST',credentials:'omit',body:JSON.stringify({list}),signal:AbortSignal.timeout?.(30000)}),s=(await q.json()).s;
+  const dead=to.filter((_,i)=>s[i]===404||s[i]===410).map(([d,x])=>[d,x.e]);
+  if(dead.length)await cloud.box.edit(v=>{const n={...v.subs};for(const[d,e]of dead)if(n[d]?.e===e)delete n[d];return{...v,subs:n}});
+  return s};
+ const about=t=>[t.title,[t.who&&'담당 '+t.who,t.due&&'기한 '+short(parse(t.due))].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+ const born=l=>{if(!RELAY||!l.length)return;l.sort((a,b)=>a.v.made-b.v.made);send(l.length===1?{t:'새 업무가 등록되었습니다',b:about(l[0].v),id:l[0].id}:{t:`새 업무 ${l.length}건이 등록되었습니다`,b:l.slice(0,3).map(u=>u.v.title).join('\n')+(l.length>3?`\n그 밖에 ${l.length-3}건`:'')}).catch(e=>console.error('알림을 보내지 못했습니다',e))};
+ const newKey=async()=>{const k=await crypto.subtle.generateKey(EC,true,['sign','verify']),{kty,crv,x,y,d}=await crypto.subtle.exportKey('jwk',k.privateKey);return{pub:b64u(await crypto.subtle.exportKey('raw',k.publicKey)),prv:{kty,crv,x,y,d}}};
+ const join=async()=>{const reg=await navigator.serviceWorker.ready,r=await cloud.box.edit(async v=>v?.pub?null:{...await newKey(),subs:{}});let sub=await reg.pushManager.getSubscription();
+  if(sub&&b64u(sub.options.applicationServerKey||new ArrayBuffer(0))!==r.pub){await sub.unsubscribe();sub=null}
+  sub||=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:un(r.pub)});const j=sub.toJSON(),d=dev(),me={e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth};
+  await cloud.box.edit(v=>{const o=v.subs[d];if(o&&o.e===me.e&&o.p===me.p&&o.a===me.a)return null;return{...v,subs:{...Object.fromEntries(Object.entries(v.subs).filter(([,x])=>x.e!==me.e)),[d]:me}}});keep({uid:cloud.me.uid})};
+ const leave=async()=>{const d=dev(),was=mem().uid;keep({uid:''});if(cloud.me&&was===cloud.me.uid)await cloud.box.edit(v=>{if(!v?.subs[d])return null;const n={...v.subs};delete n[d];return{...v,subs:n}}).catch(e=>console.error(e));
+  if(able())await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription().then(s=>s?.unsubscribe()).catch(()=>{})};
+ return{on,able,born,join,leave,test:()=>send({t:'시험 알림입니다',b:'이 기기에서 업무 등록 알림을 받을 수 있습니다.'},dev()),
+  /* 열 때마다 등록이 살아 있는지 보고, 다른 아이디로 바뀌었으면 끊는다 */
+  async check(){if(!RELAY||!mem().uid)return;if(!cloud.me||mem().uid!==cloud.me.uid)return leave();if(on())await join()},
+  get hint(){return!!RELAY&&!!cloud.me&&cloud.st.k!=='login'&&able()&&!on()&&Notification.permission!=='denied'&&!mem().hide},hide(){keep({hide:1})}}})();
+cloud.onBorn(push.born);
 const ME='나', WD='일월화수목금토', wide=matchMedia('(min-width:980px)');
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
 const UA=navigator.userAgent,inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\//i.test(UA);
@@ -401,6 +448,7 @@ function draw(redo){
  const k=cloud.st;
  $('notes').innerHTML=(cloud.me?`<p class="note"><span>${esc(cloud.me.id)} · ${k.k==='ok'?'서버에 저장됨 '+new Date(k.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):k.msg&&k.k!=='work'?esc(k.msg):'서버와 맞추는 중'}</span><button ${k.k==='login'?'data-login="1">다시 로그인':'data-acct="1">계정'}</button></p>`
   :cloud.linked?'<p class="note"><span>이 기기에만 저장합니다. 로그인하면 PC와 휴대폰에서 같은 업무를 봅니다.</span><button data-login="1">로그인</button></p>':'')+(inApp?`<p class="note"><span>메신저 안에서 열렸습니다. 크롬이나 사파리에서 열어야 앱 설치가 되고 업무도 한곳에 저장됩니다.</span>${/KAKAOTALK/i.test(UA)?`<a class="go" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">다른 브라우저로 열기</a>`:''}</p>`:'')+(ro?'<p class="note">보기 권한으로 열었습니다. 내용은 바꿀 수 없습니다.</p>':'')
+  +(push.hint?'<p class="note"><span>다른 기기에서 업무를 등록하면 이 기기로 알림을 받을 수 있습니다.</span><button data-push="1">알림 받기</button><button data-push="0">닫기</button></p>':'')
   +(S.day?`<p class="note"><span>${long(parse(S.day))} 기한 업무만 보는 중</span><button data-clear="1">전체 보기</button></p>`:'')
   +(smp&&!ro?`<p class="note"><span>연습용 예시 ${smp}건이 들어 있습니다.</span><button data-unsample="1">예시 모두 지우기</button></p>`:'');
  $('add-go').disabled=state!=='on'||ro;$('add').hidden=ro;
@@ -517,13 +565,18 @@ wide.addEventListener('change',()=>draw(1));
 const got=s=>{const m=new Map();
  s.docs.forEach(x=>{if(!gone.has(x.id))m.set(x.id,(pend[x.id]||busy[x.id])&&T.has(x.id)?T.get(x.id):clean(x.data()))});
  for(const[i,t]of T)if(!m.has(i)&&(pend[i]||busy[i])&&!gone.has(i))m.set(i,t);
- T=m;state='on';draw()};
+ T=m;state='on';draw();reach()};
+/* 알림을 눌러 들어오면 그 업무를 연다. 아직 받아 오지 않았으면 받은 뒤에 연다 */
+let want='',wantT=0;
+const reach=()=>{if(want&&Date.now()-wantT>3e4)want='';if(want&&T.has(want)){const id=want;want='';reset();open(id)}};
+const goTask=id=>{want=String(id);wantT=Date.now();reach();if(want)cloud.sync()};
+const fromUrl=()=>{const m=/^#t=(.+)$/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname+location.search);goTask(decodeURIComponent(m[1]))}};
 const off=()=>{state='off';draw()};
 async function start(){
  try{const o=localStorage.getItem('tm-view');if(o){localStorage.setItem('mu:work-view',o);localStorage.removeItem('tm-view')}Object.assign(S,JSON.parse(localStorage.getItem('mu:work-view')||'{}'))}catch{}
  const me=cloud.resume();uid=me?.uid||null;draw();
  try{await store.legacy().catch(e=>console.error(e));await store.use(uid)}catch{return off()}
- db=store;await store.listen(got,off);cloud.sync()}
+ db=store;await store.listen(got,off);cloud.sync();fromUrl();push.check().catch(e=>console.error(e))}
 start();
 
 /* 로그인 창과 계정 창 */
@@ -535,19 +588,37 @@ const signFail=e=>{const c=e.code||'';return c==='NETWORK'?'서버에 연결하�
 $('login-f').addEventListener('submit',async e=>{e.preventDefault();const id=$('login-id').value.trim().toLowerCase(),pw=$('login-pw').value,b=$('login-y');if(!id||!pw)return;b.disabled=true;$('login-m').textContent='로그인 확인 중입니다.';
  try{const was=cloud.me?.uid,me=await cloud.login(id,pw);$('login-pw').value='';if(me.uid!==was)await swapTo(me.uid);await store.listen(got,off);$('login').close();
   if(!was){const g=await store.guest(),own=new Map([...g].filter(([,t])=>!t.sample));if(own.size&&await choose(`이 기기에 적어 둔 업무 ${own.size}건을 옮길까요?`,`${id} 아이디로 옮기면 다른 기기에서도 보입니다. 다른 사람이 적은 업무라면 그대로 두세요.`,'내 아이디로 옮기기','그대로 두기'))await store.adopt(own)}
-  await cloud.sync()}catch(x){$('login-m').textContent=signFail(x)}finally{b.disabled=false}});
+  await cloud.sync();push.check().then(()=>draw(),e=>console.error(e))}catch(x){$('login-m').textContent=signFail(x)}finally{b.disabled=false}});
 $('login-n').onclick=()=>$('login').close();
 $('login').addEventListener('close',()=>$('login-pw').value='');
 const account=async()=>{const me=cloud.me;if(!me)return askLogin();
  if(!await choose(me.id+' 아이디로 로그인됨','로그아웃하면 업무를 서버에 저장한 뒤 이 기기에서는 지웁니다. 다시 로그인하면 그대로 나옵니다.','로그아웃','닫기'))return;
  await settled();await cloud.sync();const left=await store.outbox();
  if(left.length&&!await choose('서버에 저장하지 못한 업무가 있습니다',`지금 로그아웃하면 저장하지 못한 업무 ${left.length}건은 되살릴 수 없습니다.`,'지우고 로그아웃','취소'))return;
- cloud.logout();T=new Map();S.sel='';shown='';uid=null;await store.forget();await store.listen(got,off);toast('로그아웃했습니다.')};
+ await push.leave();cloud.logout();T=new Map();S.sel='';shown='';uid=null;await store.forget();await store.listen(got,off);toast('로그아웃했습니다.')};
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.login)askLogin();else if(d?.acct)account()});
 addEventListener('storage',e=>{if(e.key===LOGIN&&(JSON.parse(e.oldValue||'null')?.uid!==JSON.parse(e.newValue||'null')?.uid))location.reload()});
 /* 다른 기기에서 바뀐 업무를 받아 온다: 화면을 다시 볼 때, 인터넷이 연결될 때, 보고 있는 동안 45초마다 */
 const fetchNow=()=>{if(!document.hidden&&cloud.me&&cloud.st.k!=='login')cloud.sync()};
 document.addEventListener('visibilitychange',fetchNow);addEventListener('online',fetchNow);setInterval(fetchNow,45000);addEventListener('member-config',()=>draw());
+
+/* 알림 설정 창 */
+const IOS=/iPhone|iPad/i.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1);
+const pushView=(m='')=>{const y=$('push-y'),on=push.on(),no=push.able()&&Notification.permission==='denied',app=IOS&&!installed();y.hidden=false;$('push-o').hidden=!on;$('push-m').textContent=m;
+ if(!cloud.me){$('push-p').textContent='로그인하면 다른 기기에서 등록한 업무를 이 기기로 알려 드립니다.';y.textContent='로그인'}
+ else if(!push.able()||no){y.hidden=true;$('push-p').textContent=no?'이 기기에서 알림이 차단되어 있습니다. 휴대폰이나 브라우저 설정에서 업무관리 알림을 허용한 뒤 다시 열어 주세요.':app?'아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다. 사파리 공유 버튼에서 "홈 화면에 추가"를 누르고, 새로 생긴 아이콘으로 열어 주세요. iOS 16.4 이상이 필요합니다.':'이 브라우저는 알림을 지원하지 않습니다. 안드로이드는 크롬이나 삼성 인터넷에서 열어 주세요.'}
+ else if(on){$('push-p').textContent='이 기기에서 알림을 받고 있습니다. 같은 아이디로 다른 기기에서 업무를 등록하면 알려 드립니다. 이 기기에서 등록한 업무는 알리지 않습니다.';y.textContent='시험 알림 보내기'}
+ else{$('push-p').textContent='같은 아이디로 다른 기기에서 업무를 등록하면 이 기기로 알려 드립니다. 앱을 닫아 두어도 옵니다.';y.textContent='알림 받기'}};
+const pushOpen=()=>{pushView();if(!$('push').open)$('push').showModal()};
+$('push-y').onclick=async()=>{const b=$('push-y');if(!cloud.me){$('push').close();return askLogin()}b.disabled=true;
+ try{if(push.on()){const s=await push.test();pushView(s[0]>=200&&s[0]<300?'시험 알림을 보냈습니다. 몇 초 안에 도착합니다.':s.length?`시험 알림을 보내지 못했습니다. (응답 ${s[0]})`:'이 기기의 등록 정보가 없습니다. 알림을 껐다가 다시 켜 주세요.')}
+  else if(await Notification.requestPermission()==='granted'){$('push-m').textContent='이 기기를 등록하는 중입니다.';await push.join();pushView('알림을 켰습니다. 시험 알림으로 확인해 보세요.');draw()}else pushView('알림을 허용하지 않아 켜지 못했습니다.')}
+ catch(e){console.error(e);pushView(e.status===403?'서버 저장 권한이 없습니다. 서버 규칙을 확인해 주세요.':'알림 서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.')}finally{b.disabled=false}};
+$('push-o').onclick=async()=>{await push.leave();pushView('이 기기의 알림을 껐습니다.');draw()};
+$('push-x').onclick=()=>$('push').close();$('m-push').onclick=pushOpen;$('m-push').hidden=!RELAY;
+document.addEventListener('click',e=>{const p=e.target.closest('button')?.dataset.push;if(p==='1')pushOpen();else if(p==='0'){push.hide();draw();toast('메뉴의 알림 설정에서 언제든 켤 수 있습니다.')}});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.open)goTask(e.data.open);else if(e.data?.sync)fetchNow()});
+addEventListener('hashchange',fromUrl);
 
 /* 설치 */
 let ask=null;const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
