@@ -216,7 +216,7 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
  <button id="how-x">확인</button></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script async src="../member-config.js" onload="dispatchEvent(new Event('member-config'))"></script>
+<script async src="../member-config.js" onload="window.dispatchEvent(new Event('member-config'))"></script>
 <script>
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
