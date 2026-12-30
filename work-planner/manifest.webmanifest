@@ -3,7 +3,7 @@
   "short_name": "업무수첩",
   "description": "할 일, 마감 일정, 업무일지, 메모를 내 기기에 저장하는 업무수첩",
   "lang": "ko",
-  "id": "./",
+  "id": "/love82k/work-planner/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
