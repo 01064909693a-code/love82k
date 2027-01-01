@@ -146,6 +146,14 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
 #f-memo{resize:vertical;min-height:88px;field-sizing:content}
 .log{color:var(--soft);font-size:14px;margin-top:18px}
 
+/* 통합업무매뉴얼 배너: PC에서는 본문 왼쪽 빈 공간에 책 표지 모양으로, 좁은 화면에서는 본문 위에 한 줄로 놓는다 */
+.manual{display:flex;align-items:center;gap:4px 12px;margin-top:18px;padding:10px 12px 10px 16px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;line-height:1.35}
+.manual:hover{background:#2f6df2}
+.manual svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.manual strong{font-size:17px;font-weight:650}
+.manual small{font-size:14px}
+.manual span{margin-left:auto;flex:none;padding:6px 12px;border-radius:7px;background:#fff;color:#1d4ed8;font-size:14px;font-weight:650}
+
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:var(--bg);border-radius:10px;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 18px;width:max-content;max-width:calc(100vw - 32px);z-index:9;box-shadow:0 6px 30px #0009;min-height:52px}
 #toast button{color:#b3203c;font-weight:650;white-space:nowrap}
 #shade{display:none}
@@ -154,6 +162,21 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
  .main.two-col{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
  #panel{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;border-radius:12px}
  #close{display:none}
+}
+@media(min-width:1200px){
+ body{--side:max(132px,calc(50% - 620px))}
+ .w{margin-left:var(--side)}
+ .manual{--mw:min(240px,calc(var(--side) - 12px));position:fixed;top:68px;left:calc(var(--side) - var(--mw));width:var(--mw);flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:18px 12px 14px 20px;border-radius:5px 10px 10px 5px;box-shadow:inset 9px 0 #1b45b4,0 4px #e6ecf8,0 6px #b4c2de,0 10px #1b45b4}
+ .manual strong{font-size:19px;line-height:1.3}
+ .manual small{display:none}
+ .manual span{margin:12px 0 0;padding-inline:9px}
+}
+@media(min-width:1720px){
+ .manual{gap:12px;padding:26px 20px 20px 32px}
+ .manual svg{width:40px;height:40px;stroke-width:1.5}
+ .manual strong{font-size:26px;line-height:1.25}.manual wbr{display:none}
+ .manual small{display:block;font-size:15px;line-height:1.5}
+ .manual span{margin-top:20px;padding:9px 14px;font-size:15px}
 }
 @media(max-width:979px){
  #panel{display:none}
@@ -168,6 +191,7 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
  #add{grid-template-columns:auto minmax(0,1fr) auto}#add>:first-child{grid-column:1/-1}
 }
 @media(max-width:600px){
+ .manual small{display:none}
  header:has(#top-login:not([hidden])) p{display:none}header h1{margin-right:auto}
  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs b{font-size:36px;margin-bottom:3px}.tabs button{padding-block:6px 8px}
  #add{grid-template-columns:minmax(0,1fr) auto}#add .pp{grid-column:1/-1}.pp .seg{flex:1}
@@ -188,6 +212,9 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
 </div></div>
 
 <div class="w">
+ <a class="manual" href="../" target="_blank" rel="noopener" aria-label="행정실 통합업무매뉴얼 열기(새 창)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zM12 6.5V20"/></svg>
+  <strong>행정실 통합업무<wbr>매뉴얼</strong><small>업무관리와 같은 아이디로 로그인합니다.</small><span>매뉴얼 열기</span></a>
  <form id="add" autocomplete="off">
   <input id="add-title" aria-label="업무 이름" placeholder="새 업무 이름" maxlength="200" required>
   <div class="pp"><div class="seg" role="group" aria-label="누가 하나요">
