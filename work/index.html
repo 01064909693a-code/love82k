@@ -699,7 +699,8 @@ addEventListener('hashchange',fromUrl);
 /* 설치 */
 let ask=null;const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const how=()=>{const k=/Android/i.test(UA)?'android':/iPhone|iPad/i.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1)?'ios':'pc';$('how-t').after($('how-'+k));$('how').showModal()};
-$('inst').hidden=installed()||inApp;
+/* '하나로 행정실 업무' 첫 화면 안에 떠 있을 때는 그쪽의 '앱 설치'와 헷갈리지 않게 숨긴다 */
+const framed=self!==top;$('inst').hidden=installed()||inApp||framed;$('m-how').hidden=framed;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 addEventListener('appinstalled',()=>{$('inst').hidden=true;ask=null;toast('앱을 설치했습니다. 홈 화면이나 앱 목록에서 여세요.')});
 $('inst').onclick=async()=>{if(!ask)return how();const a=ask;ask=null;a.prompt();await a.userChoice};
