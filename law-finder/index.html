@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>근거법령 찾기</title>
-<meta name="claude:search" content="근거법령 찾기: 상황이나 문서 문장을 입력하면 관련 법률·시행령·시행규칙 조문을 찾아 보여 주는 도구. 입력문의 해당 구절에 번호 표시를 하고, 조문 원문에서 근거가 되는 문구를 형광펜처럼 강조한다. 법령 검색기, 법조문 찾기, legal citation finder. 자주색 띠와 흰 법전 지면 모양.">
+<meta name="claude:search" content="근거법령 찾기: 상황이나 문서 문장을 입력하면 관련 법률·시행령·시행규칙 조문을 찾아 보여 주는 도구. 입력문의 해당 구절에 번호 표시를 하고, 조문 원문에서 근거가 되는 문구를 형광펜처럼 강조한다. 법령 검색기, 법조문 찾기, legal citation finder. 남보라색 띠와 흰 법전 지면 모양.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1013);--ink:light-dark(#1b1416,#f3e9ea);--sub:light-dark(#63565a,#bba9ad);--line:light-dark(#d9ced1,#4a353b);--band:light-dark(#7a1230,#4d0b1f);--acc:light-dark(#7a1230,#ff9db3);--hi:light-dark(#ffe45c,#6d5a00);--soft:light-dark(#f8f0f2,#271a1e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14122a);--ink:light-dark(#17152b,#eeecfa);--sub:light-dark(#575470,#b3afd0);--line:light-dark(#d3d0e6,#3c3866);--band:light-dark(#3f3a9e,#2b2770);--acc:light-dark(#3f3a9e,#b9b3ff);--hi:light-dark(#ffe45c,#4f46a8);--soft:light-dark(#f4f3fc,#1e1b3b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
@@ -15,7 +15,7 @@ h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin-block:0 6px}header p{ma
 textarea{display:block;width:100%;min-height:132px;padding:14px 16px;border:0;border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}header .row{margin-top:12px}
 button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-button.go{background:#ffe45c;color:#1b1416;border-color:#ffe45c;font-weight:600;padding-inline:26px}
+button.go{background:#ffe45c;color:#17152b;border-color:#ffe45c;font-weight:600;padding-inline:26px}
 header button:not(.go){background:transparent;color:#fff;border-color:#ffffff80}
 button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}input[type=checkbox]{width:20px;height:20px;accent-color:#ffe45c}
@@ -34,11 +34,11 @@ article{border-top:1px solid var(--line);padding:16px 0}
 .body{background:var(--soft);padding:12px 16px;margin:8px 0;white-space:pre-wrap;font-family:"Noto Serif KR","Nanum Myeongjo",serif;line-height:1.8}
 .warn{color:var(--acc);font-size:14px;margin:4px 0}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--sub)}footer p{margin-block:0 6px}
-#bk{--paper:light-dark(#fffefb,#2a2024);--pad:clamp(20px,3.4vw,46px);width:min(1180px,100vw - 20px);max-width:none;height:min(820px,100dvh - 20px);max-height:none;padding:0;border:0;background:none;color:var(--ink);overflow:visible}
-#bk::backdrop{background:#160a0ed9}#bk[open]{display:flex;flex-direction:column;gap:10px}
+#bk{--paper:light-dark(#fff,#201d3d);--pad:clamp(20px,3.4vw,46px);width:min(1180px,100vw - 20px);max-width:none;height:min(820px,100dvh - 20px);max-height:none;padding:0;border:0;background:none;color:var(--ink);overflow:visible}
+#bk::backdrop{background:#0b0a1ad9}#bk[open]{display:flex;flex-direction:column;gap:10px}
 #bk .bar{display:flex;gap:8px;align-items:center}#bk .bar select{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
-.cover{flex:1;min-height:0;background:#7a1230;border-radius:8px;padding:10px 12px 14px;box-shadow:0 18px 40px #0009;perspective:2200px}
-.leafs{position:relative;height:100%;background:var(--paper);border-radius:3px;box-shadow:3px 3px 0 #d8cfc8,-3px 3px 0 #d8cfc8,6px 6px 0 #b9ada6,-6px 6px 0 #b9ada6;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px var(--pad) 10px}
+.cover{flex:1;min-height:0;background:#3f3a9e;border-radius:8px;padding:10px 12px 14px;box-shadow:0 18px 40px #0009;perspective:2200px}
+.leafs{position:relative;height:100%;background:var(--paper);border-radius:3px;box-shadow:3px 3px 0 #d3d0e6,-3px 3px 0 #d3d0e6,6px 6px 0 #a7a3c9,-6px 6px 0 #a7a3c9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px var(--pad) 10px}
 .leafs::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 41%,#0001 46%,#0000003d 49.9%,#00000047 50%,#0000001f 51.5%,#0000 57%)}
 .hd,.ft{min-height:26px;line-height:20px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--sub)}.hd{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px}.hd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg{overflow:hidden;columns:2;column-gap:calc(var(--pad)*2);column-fill:auto;font:16px/1.85 "Noto Serif KR","Nanum Myeongjo",serif;outline-offset:6px}

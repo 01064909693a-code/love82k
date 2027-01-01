@@ -6,3 +6,18 @@ self.addEventListener('fetch', e => {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(() => new Response(OFF, { headers: { 'content-type': 'text/html; charset=utf-8' } })));
 });
+
+/* 이용 알림: 회원이 메뉴를 누르면 관리자가 알림을 켜 둔 기기에 띄운다. 누르면 열려 있는 창으로 가거나 새로 연다 */
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch {}
+  const at = f => new URL(f, self.registration.scope).href;
+  e.waitUntil(self.registration.showNotification(String(m.t || '하나로 행정실 업무'), { body: String(m.b || ''), icon: at('icons/icon-192.png'), badge: at('work/icons/badge-96.png'), tag: 'use-' + (m.g || Date.now()), renotify: true, lang: 'ko' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const home = self.registration.scope, root = new URL('./', home).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const c = l.find(x => [home, root].includes(x.url.replace(/[?#].*$/, '')));
+    return c ? c.focus().catch(() => {}) : self.clients.openWindow(home);
+  }));
+});
