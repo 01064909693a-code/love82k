@@ -61,6 +61,10 @@ dialog .all{background:#eee6f4;border-radius:10px;padding:12px 14px;margin-top:2
 .sw.mine{background:var(--rose);border-color:var(--rose)}.sw.order{background:transparent;border-color:var(--rose)}
 .tabs [aria-pressed=true] .sw.mine{background:#d9405c}.tabs [aria-pressed=true] .sw.mine,.tabs [aria-pressed=true] .sw.order{border-color:#d9405c}
 
+.wk{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.wk>button{background:var(--card);padding:0;display:grid;place-items:center}.wk>button:hover{background:var(--line)}
+.wk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#wk0{white-space:nowrap}.wk #wk1{display:none}
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
 .days button{background:var(--bg);border-radius:6px;padding:6px 7px 8px;min-height:104px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;color:var(--soft);line-height:1.3}
 .days b{white-space:nowrap;color:var(--ink);font-weight:600;font-size:15px;margin-right:4px}
@@ -195,6 +199,7 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
  header:has(#top-login:not([hidden])) p{display:none}header h1{margin-right:auto}
  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs b{font-size:36px;margin-bottom:3px}.tabs button{padding-block:6px 8px}
  #add{grid-template-columns:minmax(0,1fr) auto}#add .pp{grid-column:1/-1}.pp .seg{flex:1}
+ .wk{grid-template-columns:1fr auto 1fr}.wk .days{grid-area:2/1/3/4}.wk>:last-child{grid-column:3}#wk0{display:none}.wk #wk1:not([hidden]){display:grid;grid-area:1/2;padding:0 14px}
  .days button{padding:5px 4px}
  .tools .seg{flex:1 1 100%}
  .open{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
@@ -205,10 +210,13 @@ input[type=range]{accent-color:var(--rose);padding:0;border:0;background:transpa
 </head>
 <body>
 <div class="band"><div class="w">
- <header><h1>업무관리</h1><p id="today"></p><button id="top-login" class="go" data-login="1" hidden>로그인</button><button id="inst" class="line" hidden>앱 설치</button>
+ <header><h1>업무관리</h1><p id="today"></p><button class="line" id="wk0" data-wk="0" hidden>오늘로</button><button id="top-login" class="go" data-login="1" hidden>로그인</button><button id="inst" class="line" hidden>앱 설치</button>
   <details id="menu"><summary>메뉴</summary><div><button id="m-push" hidden>알림 설정</button><button id="m-how">앱 설치 방법</button><button id="m-save">백업 파일 저장</button><button id="m-load">백업 불러오기</button><input id="m-file" type="file" accept=".json,application/json" aria-label="백업 파일" hidden></div></details></header>
  <div class="tabs" id="tabs" role="group" aria-label="업무 구분"></div>
- <div class="days" id="days" role="group" aria-label="앞으로 2주 기한"></div>
+ <div class="wk"><button data-wk="-1" aria-label="전 주로" title="전 주"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <button id="wk1" data-wk="0" hidden>오늘로</button>
+ <div class="days" id="days" role="group" aria-label="2주 동안의 기한"></div>
+ <button data-wk="1" aria-label="다음 주로" title="다음 주"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </div></div>
 
 <div class="w">
@@ -403,7 +411,7 @@ cloud.onBorn(push.born);
 const ME='나', WD='일월화수목금토', wide=matchMedia('(min-width:980px)');
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
 const UA=navigator.userAgent,inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\//i.test(UA);
-const S={tab:'open',view:'due',q:'',day:'',sel:'',other:false};
+const S={wk:0,tab:'open',view:'due',q:'',day:'',sel:'',other:false};
 let T=new Map(), db=null, uid=null, ro=false, state='load', names={}, shown='', undoFn=null, toastT=0;
 const pend={}, busy={}, timers={}, fresh=new Set(), gone=new Set();
 
@@ -497,8 +505,9 @@ function draw(redo){
  const fd=f?.dataset?.day,ft=f?.dataset?.tab,now=new Date();
  $('today').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`;
  $('tabs').innerHTML=TABS.map(([k,l])=>{const c=all.filter(t=>inTab(t,k)).length;return`<button data-tab="${k}" aria-pressed="${S.tab===k&&!S.day}" class="${k==='late'&&c?'hot':''}"><b>${c}</b><span>${['mine','order','other'].includes(k)?`<i class="sw ${k}"></i>`:''}${l}</span></button>`}).join('');
- $('days').innerHTML=Array.from({length:14},(_,i)=>{const d=plus(i),k=key(d),l=all.filter(t=>t.due===k&&t.status!=='done'),mx=l.length>3?2:3;
-  return`<button data-day="${k}" class="${d.getDay()%6?'':'we'}" aria-pressed="${S.day===k}" aria-label="${long(d)} 기한 ${l.length}건"><span><b>${i===0||d.getDate()===1?`${d.getMonth()+1}/${d.getDate()}`:d.getDate()}</b>${i?WD[d.getDay()]:'오늘'}</span>${l.slice(0,mx).map(t=>`<i class="${next(t).kind}">${esc(t.title)}</i>`).join('')}${l.length>mx?`<span>+${l.length-mx}</span>`:''}</button>`}).join('');
+ $('wk0').hidden=$('wk1').hidden=!S.wk;
+ $('days').innerHTML=Array.from({length:14},(_,i)=>{const d=plus(S.wk*7+i),k=key(d),l=all.filter(t=>t.due===k&&t.status!=='done'),mx=l.length>3?2:3;
+  return`<button data-day="${k}" class="${d.getDay()%6?'':'we'}" aria-pressed="${S.day===k}" aria-label="${long(d)} 기한 ${l.length}건"><span><b>${i===0||d.getDate()===1?`${d.getMonth()+1}/${d.getDate()}`:d.getDate()}</b>${k===key(now)?'오늘':WD[d.getDay()]}</span>${l.slice(0,mx).map(t=>`<i class="${next(t).kind}">${esc(t.title)}</i>`).join('')}${l.length>mx?`<span>+${l.length-mx}</span>`:''}</button>`}).join('');
  $('views').innerHTML=VIEWS.map(([k,l])=>`<button data-view="${k}" aria-pressed="${S.view===k}">${l}</button>`).join('');
  $('people').innerHTML=[...new Set([ME,...all.flatMap(t=>[t.who,...t.steps.map(s=>s.who)])])].filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('');
  const smp=all.filter(t=>t.sample).length;
@@ -574,6 +583,7 @@ document.addEventListener('click',async e=>{
  if(b.id==='add-me')setOther(false);else if(b.id==='add-other'){setOther(true);$('add-who').focus()}
  else if(b.id==='undo'){$('toast').hidden=true;undoFn?.()}
  else if(b.id==='close')shut();
+ else if(d.wk){S.wk=+d.wk?S.wk+ +d.wk:0;draw();if(d.wk==='0')$('days').firstElementChild.focus({preventScroll:true})}
  else if(d.tab){S.tab=d.tab;S.day='';remember();draw()}
  else if(d.view){S.view=d.view;remember();draw();$('views').querySelector(`[data-view=${d.view}]`).focus()}
  else if(d.day){S.day=S.day===d.day?'':d.day;S.tab='open';draw()}
